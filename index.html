@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360° Feasibility Study: Mumbai D2C Apparel</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 
+    Placeholder Comments Required by Prompt:
+    
+    <!- Chosen Palette: "Warm Neutral Consultant". Backgrounds are soft off-whites (#fafafa, #f4f4f5), text is deep charcoal (#1e293b), with subtle accent colors for charts and interactive elements like muted terracotta, slate blue, and sage green to convey professionalism and calm analysis. ->
+    
+    <!- Application Structure Plan: The SPA is designed as an interactive management dashboard. It uses a fixed left sidebar (or top nav on mobile) for quick jumping between analytical domains. The main content area is structured into distinct, card-based sections. This structure was chosen because a feasibility study contains distinct but interconnected pillars (Market, Ops, Finance, Risk). A continuous scroll with quick-navigation allows stakeholders to read it linearly or jump straight to specific data points (e.g., Unit Economics) without getting lost in a dense PDF format. ->
+    
+    <!- Visualization & Content Choices: 
+        1. Market Potential -> Radar Chart (Chart.js) -> To compare Tier-1 vs Tier-2/3 across multiple dimensions (Spending, RTO, CAC). Interactive hover reveals specific scores.
+        2. Sourcing Strategy -> Interactive Toggle (Vanilla JS) -> To switch between 'Small Batch' and 'POD' pros/cons without cluttering the screen.
+        3. Unit Economics -> Doughnut Chart (Chart.js) -> Best for visualizing the breakdown of a single garment's cost structure to highlight margins.
+        4. Logistics/RTO -> Bar Chart (Chart.js) -> To clearly contrast the success vs. RTO rates of Prepaid vs. Cash on Delivery.
+        5. SWOT -> CSS Grid Matrix -> Presents the strategic summary in a classic, easily readable format with hover effects for emphasis.
+        * CONFIRMING: NO SVG used. NO Mermaid JS used. Layout relies on Tailwind CSS, standard HTML elements, and Canvas for charts. Unicode symbols used for simple iconography.
+    ->
+    
+    <!- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. ->
+    -->
+
+    <style>
+        /* CRITICAL: Chart Container Styling as per requirements */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { height: 380px; } 
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Typography & Base styles */
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #fafafa; color: #1e293b; }
+        .nav-link.active { background-color: #e2e8f0; font-weight: 600; border-left: 4px solid #3b82f6; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+    <!-- Mobile Navigation -->
+    <header class="md:hidden bg-white shadow-md sticky top-0 z-50 p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-slate-800">D2C Study</h1>
+        <button id="mobile-menu-btn" class="text-2xl text-slate-600">&#9776;</button>
+    </header>
+
+    <nav id="mobile-nav" class="hidden md:hidden fixed inset-0 bg-white z-40 pt-16 px-6 overflow-y-auto">
+        <!-- JS will populate this from desktop nav -->
+    </nav>
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden md:flex flex-col w-64 bg-white shadow-xl h-screen sticky top-0 z-10 shrink-0">
+        <div class="p-6 border-b border-slate-100">
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Project<br><span class="text-blue-600">Loom</span></h1>
+            <p class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">Feasibility Report</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4" id="desktop-nav">
+            <a href="#exec-summary" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">Executive Summary</a>
+            <a href="#market-analysis" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">1. Market & Potential</a>
+            <a href="#sourcing" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">2. Sourcing & Production</a>
+            <a href="#digital-stack" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">3. Digital Stack & Unit Econ</a>
+            <a href="#logistics" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">4. Logistics & Returns</a>
+            <a href="#compliance" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">5. Regulatory Status</a>
+            <a href="#swot" class="nav-link block px-6 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">6. Risk/Reward Summary</a>
+        </nav>
+        <div class="p-6 border-t border-slate-100 bg-slate-50">
+            <p class="text-xs text-slate-500 text-center">Prepared by<br>Fashion Strategy Desk</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-10 lg:p-16 scroll-smooth">
+        
+        <!-- Executive Summary -->
+        <section id="exec-summary" class="mb-16 pt-8">
+            <div class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold tracking-wider mb-4 uppercase">Confidential Brief</div>
+            <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">Strategic Blueprint for a Mumbai-based D2C Apparel Brand</h2>
+            <p class="text-lg text-slate-600 leading-relaxed max-w-4xl">
+                This document provides a 360-degree feasibility assessment for launching an online-first fashion label based in Mumbai. It evaluates market readiness, operational logistics leveraging local hubs, financial models, and risk mitigation strategies tailored for the Indian Gen-Z and Millennial consumer.
+            </p>
+        </section>
+
+        <!-- 1. Market & Potential Analysis -->
+        <section id="market-analysis" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">1. Market & Potential Analysis</h3>
+                <p class="text-slate-600">Analyzing the 'Made in India' growth trajectory, identifying high-yield niches, and scoring geographic expansion potential.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                <!-- Niches Card -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm">
+                    <h4 class="text-xl font-bold mb-4 border-b pb-2">Top 3 High-Potential Niches</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">&#127807;</span>
+                            <div>
+                                <strong class="block text-slate-800">Sustainable Loungewear</strong>
+                                <span class="text-sm text-slate-600">Post-pandemic shift towards multi-utility comfort. Focus on organic cotton, bamboo blends. High retention rate.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">&#128087;</span>
+                            <div>
+                                <strong class="block text-slate-800">Modern Ethnic Fusion (Indo-Western)</strong>
+                                <span class="text-sm text-slate-600">Targeting Gen-Z festive and occasion wear. Combining traditional block prints/weaves with modern, relaxed silhouettes.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">&#128764;</span>
+                            <div>
+                                <strong class="block text-slate-800">Premium Homegrown Streetwear</strong>
+                                <span class="text-sm text-slate-600">High-margin, community-driven segment. Graphic-heavy oversized tees, cargo pants. Requires strong brand storytelling.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Growth Stats Card -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-center">
+                    <h4 class="text-xl font-bold mb-2">The 'Made in India' Tailwind</h4>
+                    <p class="text-sm text-slate-600 mb-6">The Indian D2C market is projected to reach a $100Bn addressable market by 2025, with fashion and apparel holding the largest share. Consumers are actively shifting away from fast-fashion imports towards home-grown labels that offer relatable aesthetics and faster delivery times.</p>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl text-center">
+                            <span class="block text-3xl font-black text-blue-600">35%</span>
+                            <span class="text-xs text-slate-500 uppercase font-bold">YoY Growth in D2C Fashion</span>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-xl text-center">
+                            <span class="block text-3xl font-black text-emerald-600">60%</span>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Gen-Z prefer Local Brands</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier Chart Area -->
+            <div class="glass-card rounded-2xl p-6 shadow-sm">
+                <h4 class="text-xl font-bold mb-2 text-center">Market Potential Score: Tier 1 vs Tier 2/3</h4>
+                <p class="text-sm text-slate-500 text-center mb-6">Evaluating key viability metrics across different target geographies.</p>
+                <div class="w-full flex justify-center">
+                    <div class="chart-container">
+                        <canvas id="marketTierChart"></canvas>
+                    </div>
+                </div>
+                <div class="mt-6 text-sm text-slate-600 bg-slate-50 p-4 rounded-lg">
+                    <strong>Insight:</strong> While Tier-1 (Mumbai, Delhi, BLR) offers high spending power and lower RTO (Return to Origin) due to better address infrastructure, the CAC (Customer Acquisition Cost) is highly saturated. Tier-2/3 represents massive volume opportunity, but operational hurdles (logistics, high COD rates) require tighter margins.
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Sourcing & Production -->
+        <section id="sourcing" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">2. Mumbai Sourcing & Manufacturing Hub</h3>
+                <p class="text-slate-600">Leveraging geographic advantages and determining the optimal production strategy.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-orange-50 p-5 rounded-xl border border-orange-100">
+                    <div class="text-xl mb-2">&#127981;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">Fabric Hubs</h5>
+                    <p class="text-sm text-slate-600">Proximity to <strong>Mangaldas Market</strong> (cottons, prints) and <strong>Gandhi Nagar/Bhiwandi</strong> (knits, surplus) drastically reduces lead times and logistics costs for raw materials.</p>
+                </div>
+                <div class="bg-purple-50 p-5 rounded-xl border border-purple-100">
+                    <div class="text-xl mb-2">&#9986;&#65039;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">Local Karigars</h5>
+                    <p class="text-sm text-slate-600">Dharavi, Kurla, and Malad house skilled artisans for sampling, specialized embroidery, and agile small-batch stitching, enabling rapid prototyping.</p>
+                </div>
+                <div class="bg-teal-50 p-5 rounded-xl border border-teal-100">
+                    <div class="text-xl mb-2">&#128666;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">Port Access</h5>
+                    <p class="text-sm text-slate-600">Access to Nhava Sheva (JNPT) positions the brand perfectly for future international B2B exports or bulk raw material imports.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Production Toggle -->
+            <div class="glass-card rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-100 p-2 flex border-b border-slate-200">
+                    <button id="btn-small-batch" class="flex-1 py-3 text-center font-bold text-blue-700 bg-white shadow-sm rounded-lg transition-all" onclick="toggleProduction('batch')">Small Batch Manufacturing</button>
+                    <button id="btn-pod" class="flex-1 py-3 text-center font-bold text-slate-500 hover:bg-slate-50 rounded-lg transition-all" onclick="toggleProduction('pod')">Print-on-Demand (POD)</button>
+                </div>
+                
+                <div class="p-8 min-h-[250px]">
+                    <!-- Small Batch Content -->
+                    <div id="content-batch" class="block animate-fade-in">
+                        <h4 class="text-xl font-bold mb-4">Small Batch (In-house or Local CMT)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-emerald-600 flex items-center mb-2"><span class="mr-2">&#10133;</span> Pros</h5>
+                                <ul class="list-disc pl-5 text-sm text-slate-600 space-y-1">
+                                    <li>Higher profit margins per unit.</li>
+                                    <li>Total control over fabric quality, fit, and finishing.</li>
+                                    <li>Ability to create custom silhouettes (not just standard blanks).</li>
+                                    <li>Faster pivot based on what sells (Agile).</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-red-500 flex items-center mb-2"><span class="mr-2">&#10134;</span> Cons</h5>
+                                <ul class="list-disc pl-5 text-sm text-slate-600 space-y-1">
+                                    <li>Requires upfront capital for inventory (Dead stock risk).</li>
+                                    <li>Demands active supply chain management.</li>
+                                    <li>Storage space required in Mumbai (high real estate cost).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- POD Content -->
+                    <div id="content-pod" class="hidden animate-fade-in">
+                        <h4 class="text-xl font-bold mb-4">Print-on-Demand (White-labeling)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-emerald-600 flex items-center mb-2"><span class="mr-2">&#10133;</span> Pros</h5>
+                                <ul class="list-disc pl-5 text-sm text-slate-600 space-y-1">
+                                    <li>Zero upfront inventory costs; excellent for bootstrapping.</li>
+                                    <li>No warehouse space required.</li>
+                                    <li>Fulfillment and shipping handled by partner (e.g., Blinkstore, Printrove).</li>
+                                    <li>Easy to test multiple designs quickly.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-red-500 flex items-center mb-2"><span class="mr-2">&#10134;</span> Cons</h5>
+                                <ul class="list-disc pl-5 text-sm text-slate-600 space-y-1">
+                                    <li>Significantly lower profit margins.</li>
+                                    <li>Limited to standard garment blanks (T-shirts, hoodies); no custom cuts.</li>
+                                    <li>No control over unboxing experience or print quality consistency.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-4 border-t border-slate-200 text-sm text-slate-700">
+                    <strong>Recommendation for Mumbai Startup:</strong> Given the proximity to fabric and Karigars, start with a hybrid approach. Use <strong>Small Batch</strong> for core signature items to build brand equity and margins, while using POD only for rapid testing of graphic trends.
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Digital Stack & Unit Economics -->
+        <section id="digital-stack" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">3. The Digital Stack & Unit Economics</h3>
+                <p class="text-slate-600">Comparing sales channels and breaking down the profitability of a single garment.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Channel Comparison -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm h-full">
+                        <h4 class="text-xl font-bold mb-4">Sales Channel Strategy</h4>
+                        
+                        <div class="mb-6">
+                            <h5 class="font-bold text-slate-800 bg-slate-100 p-2 rounded inline-block text-sm mb-2">Own Storefront (Shopify/Wix)</h5>
+                            <p class="text-sm text-slate-600 mb-2"><strong>Why:</strong> Own customer data (critical for LTV), complete brand control, higher gross margins (no 35-40% marketplace cut).</p>
+                            <p class="text-sm text-slate-600"><strong>Challenge:</strong> High Customer Acquisition Cost (CAC) via Meta/Google Ads. You have to drive your own traffic.</p>
+                        </div>
+
+                        <div>
+                            <h5 class="font-bold text-slate-800 bg-slate-100 p-2 rounded inline-block text-sm mb-2">Marketplaces (Myntra, Ajio, Nykaa)</h5>
+                            <p class="text-sm text-slate-600 mb-2"><strong>Why:</strong> Massive built-in traffic, trust factor for new customers, handles logistics heavily.</p>
+                            <p class="text-sm text-slate-600"><strong>Challenge:</strong> Steep commissions (up to 40%), discount-driven ecosystem devalues brand, zero customer data ownership, intense competition within platform.</p>
+                        </div>
+
+                        <div class="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-lg text-sm text-blue-800 font-medium">
+                            <strong>Verdict:</strong> Adopt an "Online-First, Shopify Core" model for the first 12 months to establish brand identity. Expand to marketplaces (like Nykaa Fashion for premium, Myntra for volume) only after achieving ₹50L+ monthly run rate to liquidate older inventory.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unit Economics Chart -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-6 shadow-sm">
+                    <h4 class="text-xl font-bold mb-2 text-center">Unit Economics: Target Scenario</h4>
+                    <p class="text-sm text-slate-500 text-center mb-4">Based on an Average Order Value (AOV) of ₹1,500 (e.g., a premium T-shirt or basic co-ord set) sold via Shopify.</p>
+                    
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <div class="w-full md:w-1/2">
+                            <div class="chart-container" style="height: 300px;">
+                                <canvas id="unitEconomicsChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-1/2 space-y-3">
+                            <div class="flex justify-between text-sm border-b pb-1">
+                                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-slate-700 mr-2"></span>COGS (Fabric, Stitching)</span>
+                                <span class="font-bold">₹ 400 (27%)</span>
+                            </div>
+                            <div class="flex justify-between text-sm border-b pb-1">
+                                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span>Marketing (CAC)</span>
+                                <span class="font-bold">₹ 450 (30%)</span>
+                            </div>
+                            <div class="flex justify-between text-sm border-b pb-1">
+                                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-red-400 mr-2"></span>Logistics + RTO Buffer</span>
+                                <span class="font-bold">₹ 200 (13%)</span>
+                            </div>
+                            <div class="flex justify-between text-sm border-b pb-1">
+                                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-yellow-400 mr-2"></span>Tech & Payment Gateway</span>
+                                <span class="font-bold">₹ 50 (3%)</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-black text-emerald-600 pt-2 border-t-2 border-emerald-200">
+                                <span>Net Gross Margin</span>
+                                <span>₹ 400 (27%)</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">*Excludes fixed operational costs (rent, salaries).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Logistics & Returns -->
+        <section id="logistics" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">4. Logistics & The COD Conundrum</h3>
+                <p class="text-slate-600">Navigating the complexities of Indian e-commerce fulfillment and the critical issue of Return to Origin (RTO).</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass-card rounded-2xl p-6 shadow-sm">
+                    <h4 class="text-xl font-bold mb-4">The Impact of Cash on Delivery (COD)</h4>
+                    <p class="text-sm text-slate-600 mb-4">In India, over 60-70% of fashion e-commerce orders are COD. While it drives conversion by building trust, it severely impacts unit economics due to <strong>RTO (Return to Origin)</strong>.</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="rtoChart"></canvas>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 mt-4 text-center">RTO involves paying double shipping (forward + reverse) for zero revenue, plus inventory blockage.</p>
+                </div>
+
+                <div class="flex flex-col gap-6">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm flex-1 border-l-4 border-red-500">
+                        <h4 class="text-lg font-bold mb-2">RTO Mitigation Strategies</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2">&#10004;</span>
+                                <span class="text-sm text-slate-700"><strong>Prepaid Incentives:</strong> Offer 5-10% flat off or free shipping exclusively for UPI/Prepaid orders.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2">&#10004;</span>
+                                <span class="text-sm text-slate-700"><strong>COD Verification:</strong> Implement WhatsApp/IVR OTP confirmation before dispatching any COD order.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2">&#10004;</span>
+                                <span class="text-sm text-slate-700"><strong>NDR Management:</strong> Active follow-up on Non-Delivery Reports (customer not reachable) within 24 hours.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 shadow-sm flex-1">
+                        <h4 class="text-lg font-bold mb-3">Recommended Logistics Partners</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <strong class="text-slate-800 block text-sm">Shiprocket / Pickrr (Aggregators)</strong>
+                                <p class="text-xs text-slate-600">Best for startups. Plugs into Shopify instantly. Allows choosing between Delhivery, Xpressbees, Ecom Express based on pin-code serviceability. Provides NDR management tools.</p>
+                            </div>
+                            <div>
+                                <strong class="text-slate-800 block text-sm">Delhivery Direct</strong>
+                                <p class="text-xs text-slate-600">Good for stable volumes. Widest reach in Tier 2/3, decent surface shipping rates.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Regulatory & Compliance -->
+        <section id="compliance" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">5. Regulatory & Compliance Checklist</h3>
+                <p class="text-slate-600">Essential legal scaffolding required to operate a clothing brand in India.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                    <div class="text-2xl mb-2">&#128220;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">Company Reg</h5>
+                    <p class="text-xs text-slate-600">Register as an LLP or Private Limited for easier future fundraising and limited liability protection.</p>
+                </div>
+                
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                    <div class="text-2xl mb-2">&#128176;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">GST Registration</h5>
+                    <p class="text-xs text-slate-600">Mandatory for online selling across state borders in India. Apparel under ₹1000 is 5% GST, above is 12%.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
+                    <div class="text-2xl mb-2">&#127758;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">IEC Code</h5>
+                    <p class="text-xs text-slate-600">Import Export Code. Required if you plan to source special fabrics from China/Vietnam or sell to NRI markets globally.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
+                    <div class="text-2xl mb-2">&#127970;</div>
+                    <h5 class="font-bold text-slate-800 mb-1">MSME & Trade</h5>
+                    <p class="text-xs text-slate-600">Udyam Registration (MSME) for subsidies/loans. BMC Trade License if operating a physical office/warehouse in Mumbai.</p>
+                </div>
+            </div>
+            <div class="mt-6 text-sm text-slate-600 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                <strong>Crucial Note:</strong> Also apply for a <strong>Trademark</strong> (Class 25 for clothing) immediately upon finalizing the name to prevent IP theft on marketplaces later.
+            </div>
+        </section>
+
+        <!-- 6. SWOT Analysis -->
+        <section id="swot" class="mb-20 pt-8 border-t border-slate-200">
+            <div class="mb-8 text-center">
+                <h3 class="text-3xl font-bold text-slate-800 mb-3">6. Risk vs. Reward (SWOT)</h3>
+                <p class="text-slate-600">Strategic summary for a Mumbai-based D2C entrant.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                <!-- Strengths -->
+                <div class="bg-white rounded-2xl p-8 border-t-8 border-emerald-500 shadow-sm hover:shadow-lg transition-all">
+                    <h4 class="text-2xl font-black text-slate-800 mb-4 uppercase tracking-wide flex items-center justify-between">
+                        Strengths <span class="text-emerald-500 text-3xl">&#8599;</span>
+                    </h4>
+                    <ul class="space-y-3 text-slate-600">
+                        <li><strong>Location Advantage:</strong> Mumbai base offers unparalleled access to fabric markets (Mangaldas) and skilled Karigars for rapid prototyping.</li>
+                        <li><strong>D2C Ecosystem:</strong> Readily available plug-and-play tech (Shopify, Shiprocket, Razorpay).</li>
+                        <li><strong>Agility:</strong> Ability to identify micro-trends on Instagram and move to production within 14 days, unlike legacy brands.</li>
+                    </ul>
+                </div>
+
+                <!-- Weaknesses -->
+                <div class="bg-white rounded-2xl p-8 border-t-8 border-orange-400 shadow-sm hover:shadow-lg transition-all">
+                    <h4 class="text-2xl font-black text-slate-800 mb-4 uppercase tracking-wide flex items-center justify-between">
+                        Weaknesses <span class="text-orange-400 text-3xl">&#8600;</span>
+                    </h4>
+                    <ul class="space-y-3 text-slate-600">
+                        <li><strong>Bootstrapped Capital:</strong> Limited initial budget restrains aggressive marketing and inventory depth.</li>
+                        <li><strong>High Overhead:</strong> Real estate (warehousing) and talent costs in Mumbai are higher than in cities like Surat or Tirupur.</li>
+                        <li><strong>Brand Obscurity:</strong> Starting from zero trust; highly reliant on performance marketing initially.</li>
+                    </ul>
+                </div>
+
+                <!-- Opportunities -->
+                <div class="bg-white rounded-2xl p-8 border-t-8 border-blue-500 shadow-sm hover:shadow-lg transition-all">
+                    <h4 class="text-2xl font-black text-slate-800 mb-4 uppercase tracking-wide flex items-center justify-between">
+                        Opportunities <span class="text-blue-500 text-3xl">&#9733;</span>
+                    </h4>
+                    <ul class="space-y-3 text-slate-600">
+                        <li><strong>Content-Led Commerce:</strong> Utilizing Instagram Reels/TikTok aesthetic to build community organically, lowering CAC.</li>
+                        <li><strong>Niche Dominance:</strong> Gen-Z's demand for inclusive sizing and gender-fluid apparel is largely unmet by traditional retailers.</li>
+                        <li><strong>Omnichannel Future:</strong> Pop-ups in Mumbai/Delhi cultural hubs once online traction is established.</li>
+                    </ul>
+                </div>
+
+                <!-- Threats -->
+                <div class="bg-white rounded-2xl p-8 border-t-8 border-red-500 shadow-sm hover:shadow-lg transition-all">
+                    <h4 class="text-2xl font-black text-slate-800 mb-4 uppercase tracking-wide flex items-center justify-between">
+                        Threats <span class="text-red-500 text-3xl">&#9888;</span>
+                    </h4>
+                    <ul class="space-y-3 text-slate-600">
+                        <li><strong>CAC Inflation:</strong> Meta and Google ad costs are rising YoY; poor ROAS can kill the business quickly.</li>
+                        <li><strong>The RTO Menace:</strong> High return rates (Cash on Delivery fraud/sizing issues) eroding margins.</li>
+                        <li><strong>Hyper-Competition:</strong> Low barrier to entry means hundreds of similar Instagram brands launch monthly.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center pt-10 pb-6 border-t border-slate-200 mt-20">
+            <p class="text-slate-500 text-sm">Generated for strategic review. &copy; 2024 Fashion Strategy Desk.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileNav = document.getElementById('mobile-nav');
+            const desktopNav = document.getElementById('desktop-nav');
+            
+            // Clone desktop nav links to mobile nav
+            mobileNav.innerHTML = desktopNav.innerHTML + `<button class="mt-8 text-sm text-slate-500 underline" onclick="document.getElementById('mobile-nav').classList.add('hidden')">Close Menu</button>`;
+
+            mobileBtn.addEventListener('click', () => {
+                mobileNav.classList.toggle('hidden');
+            });
+
+            // Close mobile menu on link click
+            mobileNav.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileNav.classList.add('hidden');
+                });
+            });
+
+            // Active State handling for nav (simple scroll spy)
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('#desktop-nav .nav-link, #mobile-nav .nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollY >= (sectionTop - 150)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active', 'border-blue-500', 'bg-slate-100');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active', 'border-blue-500', 'bg-slate-100');
+                    }
+                });
+            });
+            
+            // Initialize Charts
+            initCharts();
+        });
+
+        // --- Interactive Toggles ---
+        function toggleProduction(type) {
+            const btnBatch = document.getElementById('btn-small-batch');
+            const btnPod = document.getElementById('btn-pod');
+            const contentBatch = document.getElementById('content-batch');
+            const contentPod = document.getElementById('content-pod');
+
+            if (type === 'batch') {
+                // Style buttons
+                btnBatch.className = "flex-1 py-3 text-center font-bold text-blue-700 bg-white shadow-sm rounded-lg transition-all";
+                btnPod.className = "flex-1 py-3 text-center font-bold text-slate-500 hover:bg-slate-50 rounded-lg transition-all";
+                // Show/Hide content
+                contentBatch.classList.remove('hidden');
+                contentPod.classList.add('hidden');
+            } else {
+                // Style buttons
+                btnPod.className = "flex-1 py-3 text-center font-bold text-blue-700 bg-white shadow-sm rounded-lg transition-all";
+                btnBatch.className = "flex-1 py-3 text-center font-bold text-slate-500 hover:bg-slate-50 rounded-lg transition-all";
+                // Show/Hide content
+                contentPod.classList.remove('hidden');
+                contentBatch.classList.add('hidden');
+            }
+        }
+
+        // --- Chart.js Implementations ---
+        function initCharts() {
+            // Common Chart Options for styling
+            Chart.defaults.font.family = "'Segoe UI', Roboto, sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            // 1. Market Potential Radar Chart
+            const ctxMarket = document.getElementById('marketTierChart').getContext('2d');
+            new Chart(ctxMarket, {
+                type: 'radar',
+                data: {
+                    labels: ['Spending Power', 'Fashion Adoption', 'Logistics Ease', 'Low CAC', 'Low RTO'],
+                    datasets: [{
+                        label: 'Tier 1 (Mumbai/Delhi)',
+                        data: [90, 85, 95, 40, 80],
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(59, 130, 246)'
+                    }, {
+                        label: 'Tier 2 & 3',
+                        data: [65, 70, 60, 85, 45],
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointBackgroundColor: 'rgb(16, 185, 129)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(16, 185, 129)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: { font: { size: 11, weight: 'bold' } },
+                            ticks: { display: false, min: 0, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.formattedValue + '/100';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Unit Economics Doughnut Chart
+            const ctxUnit = document.getElementById('unitEconomicsChart').getContext('2d');
+            new Chart(ctxUnit, {
+                type: 'doughnut',
+                data: {
+                    labels: ['COGS', 'Marketing/CAC', 'Logistics/RTO', 'Tech/Payment', 'Net Margin'],
+                    datasets: [{
+                        data: [400, 450, 200, 50, 400],
+                        backgroundColor: [
+                            '#334155', // slate-700
+                            '#3b82f6', // blue-500
+                            '#f87171', // red-400
+                            '#facc15', // yellow-400
+                            '#10b981'  // emerald-500
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false }, // Custom legend handled in HTML
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let value = context.raw;
+                                    let percentage = Math.round((value / 1500) * 100);
+                                    return context.label + ': ₹' + value + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Logistics RTO Bar Chart
+            const ctxRto = document.getElementById('rtoChart').getContext('2d');
+            new Chart(ctxRto, {
+                type: 'bar',
+                data: {
+                    labels: ['Prepaid Orders (UPI/Card)', 'Cash on Delivery (COD)'],
+                    datasets: [
+                        {
+                            label: 'Successful Delivery (%)',
+                            data: [95, 75],
+                            backgroundColor: '#10b981', // emerald
+                        },
+                        {
+                            label: 'RTO Rate (%)',
+                            data: [5, 25],
+                            backgroundColor: '#f43f5e', // rose
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: function(value){return value+ '%'} } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.formattedValue + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
